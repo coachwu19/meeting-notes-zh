@@ -1,0 +1,4 @@
+# 會議記錄系統：容器裡執行的檔案必須是 LF，否則 Windows 上 git clone 後容器會啟動失敗
+*.sh text eol=lf
+Dockerfile* text eol=lf
+*.py text eol=lf

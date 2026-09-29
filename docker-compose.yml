@@ -1,0 +1,26 @@
+# 會議記錄系統：在自己的電腦上執行（Windows / Mac / Linux，需要 Docker Desktop）
+#
+# 啟動：docker compose up -d --build
+# 開啟：http://localhost:8080
+# 詳細步驟請看「安裝說明.md」。
+services:
+  scriberr:
+    build: .
+    image: meeting-notes-zh:local
+    container_name: meeting-notes
+    ports:
+      # 只讓這台電腦自己連得到；要給同一個網路的其他人用，請看安裝說明的「進階」一節
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/app/data            # 你的錄音、逐字稿、資料庫（要備份的是這個資料夾）
+      - models:/app/whisperx-env    # 語音辨識模型（第一次啟動自動下載；放在 Docker 磁碟區，Windows／Mac 上快很多）
+    environment:
+      - APP_ENV=production
+      - SECURE_COOKIES=false        # 用 http://localhost 開啟時必須是 false
+      - ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+      # 中文用不到的模型不下載，省下約 20GB。要用英文／歐洲語言的 NVIDIA 模型時，把這行刪掉。
+      - DISABLED_MODELS=parakeet,canary,sortformer,pyannote
+    restart: unless-stopped
+
+volumes:
+  models: {}
